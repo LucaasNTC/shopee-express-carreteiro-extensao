@@ -1,0 +1,17 @@
+{
+  "name": "shopee-express-carreteiro-extensao",
+  "version": "1.1.0",
+  "description": "Extensão Google Chrome (Manifest V3) para comunicação direta, rastreio GPS e gestão de descarga com motoristas carreteiros.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "check": "node --check extension/background.js && node --check extension/content.js && node --check extension/popup.js && node --check extension/driver-portal.js",
+    "test": "npm run check && npm run validate"
+  },
+  "author": "Lucas de Sá Correa (https://lucasdesacorrea.netlify.app/)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

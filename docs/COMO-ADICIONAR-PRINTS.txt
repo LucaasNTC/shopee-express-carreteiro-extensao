@@ -1,0 +1,4 @@
+Salve suas capturas de tela nesta pasta como:
+- docs/preview-popup.png (print da extensão aberta)
+- docs/preview-widget.png (print do botão flutuante na página)
+Depois descomente as linhas de imagem no README.md.

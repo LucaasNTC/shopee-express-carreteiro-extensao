@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopee Express • Chat Motorista Carreteiro</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">S</div>
+        <div>
+          <h1 class="brand-title">Extensão Shopee • Carreteiro</h1>
+          <p class="brand-sub" id="connection-status">v1.1.0 • Conectado</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btn-open-driver" title="Abrir Tela do Motorista (Teste 2 abas)">🚛</button>
+        <button type="button" class="icon-btn" id="btn-export-log" title="Exportar Histórico do Chat">📄</button>
+        <button type="button" class="icon-btn" id="btn-toggle-settings" title="Configurações & Nuvem">⚙️</button>
+      </div>
+    </header>
+
+    <section class="order-bar">
+      <label for="order-select" class="sr-only">Selecionar Pedido</label>
+      <select id="order-select" class="order-select"></select>
+      <span class="status-pill" id="order-status-pill">Em trânsito</span>
+    </section>
+
+    <section id="settings-panel" class="settings-panel hidden">
+      <div class="settings-header">
+        <h2>Configurações da Extensão</h2>
+        <button type="button" class="btn-secondary btn-sm" id="btn-close-settings">Voltar ao Chat</button>
+      </div>
+
+      <div class="form-group">
+        <label for="cfg-mode">Modo de Operação</label>
+        <select id="cfg-mode" class="input-field">
+          <option value="local">Local / Offline-First (Sincronização entre abas)</option>
+          <option value="supabase">Nuvem Real-Time (Supabase REST API)</option>
+        </select>
+      </div>
+
+      <div id="supabase-fields" class="hidden">
+        <div class="form-group">
+          <label for="cfg-supabase-url">Supabase Project URL (HTTPS)</label>
+          <input type="url" id="cfg-supabase-url" class="input-field" placeholder="https://xyz.supabase.co" />
+        </div>
+        <div class="form-group">
+          <label for="cfg-supabase-key">Supabase Anon Key</label>
+          <input type="password" id="cfg-supabase-key" class="input-field" placeholder="Cole sua chave anon pública" />
+        </div>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="cfg-autoreply" checked />
+        <label for="cfg-autoreply">Resposta automática inteligente do motorista (Modo Demo)</label>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="cfg-notifications" checked />
+        <label for="cfg-notifications">Notificações desktop quando chegar mensagem</label>
+      </div>
+
+      <div class="settings-actions">
+        <button type="button" class="btn-primary" id="btn-save-settings">Salvar Configurações</button>
+        <button type="button" class="btn-danger-outline" id="btn-reset-demo">Restaurar Dados Demo</button>
+      </div>
+      <p id="settings-feedback" class="feedback-text"></p>
+    </section>
+
+    <main id="main-view" class="main-view">
+      <section class="driver-card">
+        <div class="driver-avatar" id="driver-avatar">CS</div>
+        <div class="driver-meta">
+          <div class="driver-name-row">
+            <strong id="driver-name">Carlos Silva</strong>
+            <span class="role-tag">Motorista Carreteiro</span>
+          </div>
+          <p class="driver-vehicle" id="driver-vehicle">Carreta Scania R450 • Placa BRA-2E24</p>
+          <p class="driver-cargo" id="driver-cargo">24 Paletes • 18,5 Toneladas</p>
+        </div>
+        <button type="button" class="call-btn" id="btn-start-call" title="Ligar para Motorista">📞</button>
+      </section>
+
+      <section class="gps-card">
+        <div class="gps-top">
+          <span class="gps-route" id="gps-route">📍 Rodovia BR-116 • km 220</span>
+          <button type="button" class="gps-refresh-btn" id="btn-step-gps">+ Avançar GPS</button>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="gps-progress-fill" style="width: 72%;"></div>
+          <div class="truck-marker" id="gps-truck-marker" style="left: 72%;">🚛</div>
+        </div>
+        <div class="gps-bottom">
+          <span id="gps-eta">15 km restantes (~35 min)</span>
+          <span id="gps-pct">72% concluído</span>
+        </div>
+      </section>
+
+      <section class="chat-feed" id="chat-feed" aria-live="polite"></section>
+
+      <div class="typing-indicator hidden" id="typing-indicator">
+        Motorista está digitando...
+      </div>
+
+      <section class="quick-replies" id="quick-replies">
+        <button type="button" class="chip-btn" data-msg="Portão de descarga já liberado! Pode encostar na doca.">Portão já liberado</button>
+        <button type="button" class="chip-btn" data-msg="Qual sua previsão exata de chegada na portaria?">Previsão de chegada?</button>
+        <button type="button" class="chip-btn" data-msg="📍 Localização da Doca 04 compartilhada (-23.5505, -46.6333)" data-type="location">Enviar local da doca</button>
+      </section>
+
+      <form class="composer" id="chat-form">
+        <input
+          type="text"
+          id="chat-input"
+          class="chat-input"
+          placeholder="Digite uma mensagem para o motorista..."
+          maxlength="600"
+          autocomplete="off"
+        />
+        <button type="submit" class="send-btn" id="btn-send" title="Enviar mensagem">➤</button>
+      </form>
+    </main>
+
+    <div id="call-modal" class="call-modal hidden" role="dialog" aria-modal="true">
+      <div class="call-box">
+        <div class="call-pulse">📞</div>
+        <h3 id="call-driver-name">Carlos Silva</h3>
+        <p id="call-driver-phone">(11) 98742-1190</p>
+        <p class="call-timer" id="call-timer">Chamando... 00:00</p>
+        <div class="call-controls">
+          <button type="button" class="btn-secondary" id="btn-mute-call">🎙️ Silenciar</button>
+          <button type="button" class="btn-danger" id="btn-end-call">Encerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
